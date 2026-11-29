@@ -2,8 +2,8 @@
 
 ```bash
 brew tap xm798/tap
+brew trust xm798/tap   # Homebrew loads formulae and casks from third-party taps only after trusting them
 brew install beanfmt
-brew trust xm798/tap   # Homebrew requires trusting third-party taps before installing casks
 brew install --cask hanlinyue-lite
 ```
 
