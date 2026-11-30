@@ -64,13 +64,17 @@ jobs:
           RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-            echo "pull_request=$INPUT_PR" >> "$GITHUB_OUTPUT"
-            echo "head_sha=$INPUT_HEAD_SHA" >> "$GITHUB_OUTPUT"
+            {
+              echo "should_run=true"
+              echo "pull_request=$INPUT_PR"
+              echo "head_sha=$INPUT_HEAD_SHA"
+            } >> "$GITHUB_OUTPUT"
           elif [[ "$EVENT_NAME" == "pull_request_target" ]]; then
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-            echo "pull_request=$PR_EVENT_NUMBER" >> "$GITHUB_OUTPUT"
-            echo "head_sha=$PR_EVENT_HEAD_SHA" >> "$GITHUB_OUTPUT"
+            {
+              echo "should_run=true"
+              echo "pull_request=$PR_EVENT_NUMBER"
+              echo "head_sha=$PR_EVENT_HEAD_SHA"
+            } >> "$GITHUB_OUTPUT"
           elif [[ "$EVENT_NAME" == "workflow_run" ]]; then
             pr_number="$RUN_PR_NUMBER"
             if [[ -z "$pr_number" ]]; then
@@ -101,9 +105,11 @@ jobs:
               exit 0
             fi
 
-            echo "should_run=true" >> "$GITHUB_OUTPUT"
-            echo "pull_request=$pr_number" >> "$GITHUB_OUTPUT"
-            echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
+            {
+              echo "should_run=true"
+              echo "pull_request=$pr_number"
+              echo "head_sha=$head_sha"
+            } >> "$GITHUB_OUTPUT"
           fi
 
       - name: Set up Homebrew
