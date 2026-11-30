@@ -2,6 +2,11 @@
 name: brew pr-pull
 
 on:
+  workflow_run:
+    workflows:
+      - brew test-bot
+    types:
+      - completed
   pull_request_target:
     types:
       - labeled
@@ -29,7 +34,12 @@ jobs:
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request_target' &&
        github.event.label.name == 'pr-pull' &&
-       !github.event.pull_request.draft)
+       !github.event.pull_request.draft) ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.event == 'pull_request' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       startsWith(github.event.workflow_run.head_branch, 'bump-'))
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -40,23 +50,82 @@ jobs:
       issues: read
       pull-requests: write
     steps:
+      - name: Resolve pull request
+        id: resolve_pr
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_PR: ${{ inputs.pull_request }}
+          INPUT_HEAD_SHA: ${{ inputs.head_sha }}
+          PR_EVENT_NUMBER: ${{ github.event.pull_request.number }}
+          PR_EVENT_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          RUN_PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "pull_request=$INPUT_PR" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$INPUT_HEAD_SHA" >> "$GITHUB_OUTPUT"
+          elif [[ "$EVENT_NAME" == "pull_request_target" ]]; then
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "pull_request=$PR_EVENT_NUMBER" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$PR_EVENT_HEAD_SHA" >> "$GITHUB_OUTPUT"
+          elif [[ "$EVENT_NAME" == "workflow_run" ]]; then
+            pr_number="$RUN_PR_NUMBER"
+            if [[ -z "$pr_number" ]]; then
+              pr_number=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${RUN_HEAD_BRANCH}" --jq '.[0].number // empty')
+            fi
+            if [[ -z "$pr_number" ]]; then
+              echo "No open PR found for branch $RUN_HEAD_BRANCH; skipping."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            pr_json=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$pr_number")
+            state=$(jq -r '.state' <<< "$pr_json")
+            draft=$(jq -r '.draft' <<< "$pr_json")
+            head_sha=$(jq -r '.head.sha' <<< "$pr_json")
+            head_repo=$(jq -r '.head.repo.full_name' <<< "$pr_json")
+
+            if [[ "$state" != "open" || "$draft" == "true" || "$head_repo" != "$GITHUB_REPOSITORY" || "$head_sha" != "$RUN_HEAD_SHA" ]]; then
+              echo "PR #$pr_number does not meet auto-publish criteria (state=$state draft=$draft head_repo=$head_repo); skipping."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            non_pkg_files=$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$pr_number/files" --jq '.[] | select(.filename | test("^(Formula|Casks)/") | not) | .filename')
+            if [[ -n "$non_pkg_files" ]]; then
+              echo "PR #$pr_number modifies files outside Formula/ and Casks/; skipping auto-publish."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+
+            echo "should_run=true" >> "$GITHUB_OUTPUT"
+            echo "pull_request=$pr_number" >> "$GITHUB_OUTPUT"
+            echo "head_sha=$head_sha" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Set up Homebrew
+        if: steps.resolve_pr.outputs.should_run == 'true'
         uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up git
         id: git_setup
+        if: steps.resolve_pr.outputs.should_run == 'true'
         uses: Homebrew/actions/git-user-config@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
 
       - name: Pull bottles
         id: pull_bottles
+        if: steps.resolve_pr.outputs.should_run == 'true'
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_GIT_COMMITTER_NAME: ${{ steps.git_setup.outputs.name }}
           HOMEBREW_GIT_COMMITTER_EMAIL: ${{ steps.git_setup.outputs.email }}
-          HEAD_SHA: ${{ github.event_name == 'workflow_dispatch' && inputs.head_sha || github.event.pull_request.head.sha }}
-          PULL_REQUEST: ${{ github.event_name == 'workflow_dispatch' && inputs.pull_request || github.event.pull_request.number }}
+          HEAD_SHA: ${{ steps.resolve_pr.outputs.head_sha }}
+          PULL_REQUEST: ${{ steps.resolve_pr.outputs.pull_request }}
         run: |
           if [[ -n "$HEAD_SHA" ]]
           then
@@ -65,13 +134,29 @@ jobs:
           else
             brew pr-pull --debug --retain-bottle-dir --tap="$GITHUB_REPOSITORY" "$PULL_REQUEST"
           fi
+          bottle_path=$(awk -F= '$1 == "bottle_path" { val = $2 } END { print val }' "$GITHUB_OUTPUT")
+          if [[ -n "$bottle_path" ]] && compgen -G "$bottle_path/*.tar.gz" > /dev/null; then
+            echo "has_bottles=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_bottles=false" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Generate build provenance
+        if: steps.resolve_pr.outputs.should_run == 'true' && steps.pull_bottles.outputs.has_bottles == 'true'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
         with:
           subject-path: "${{ steps.pull_bottles.outputs.bottle_path }}/*.tar.gz"
 
       - name: Push commits
+        if: steps.resolve_pr.outputs.should_run == 'true'
         uses: Homebrew/actions/git-try-push@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
         with:
           branch: main
+
+      - name: Clean up bump branch
+        if: steps.resolve_pr.outputs.should_run == 'true' && github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$RUN_HEAD_BRANCH" || true
