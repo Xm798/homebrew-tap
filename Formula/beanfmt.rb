@@ -29,5 +29,6 @@ class Beanfmt < Formula
     BEANCOUNT
     output = shell_output("#{bin}/beanfmt main.beancount")
     assert_match "Expenses:Food", output
+    assert_match "25.00 CNY", output
   end
 end
