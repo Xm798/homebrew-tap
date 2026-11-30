@@ -12,6 +12,14 @@ class Beanfmt < Formula
     regex(/^v?(\d+(?:\.\d+)+)$/i)
   end
 
+  bottle do
+    root_url "https://github.com/Xm798/homebrew-tap/releases/download/beanfmt-0.12.0"
+    rebuild 1
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "988463ef9f4dfd6b6c81d48067ab8fece5019c726fac1b9dc980dfbc42d7b3dc"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "351274150f7865425c76b8789763fd4d34298935d10bf81a9eed1f32cd9278dd"
+    sha256 cellar: :any,                 x86_64_linux:  "a1a0bca02e297398ef1cb2a1101c84bc1f534edbfeea8fe76ed4627ea94ea8ac"
+  end
+
   depends_on "rust" => :build
 
   def install
