@@ -6,6 +6,13 @@ class WallosCli < Formula
   license "MIT"
   head "https://github.com/Xm798/wallos-cli.git", branch: "master"
 
+  bottle do
+    root_url "https://github.com/Xm798/homebrew-tap/releases/download/wallos-cli-0.1.1"
+    rebuild 1
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:  "c37d40474bc9ba0d894001db20d33ae491e5405c572cbf2761104be5c5c203ca"
+    sha256 cellar: :any,                 x86_64_linux: "3e34aa7f9187090191d3fb2d0bba611a8107a55af4d4483e56471a41ed740746"
+  end
+
   depends_on "go" => :build
 
   def install
