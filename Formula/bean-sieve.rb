@@ -8,6 +8,13 @@ class BeanSieve < Formula
   license "MIT"
   head "https://github.com/Xm798/bean-sieve.git", branch: "master"
 
+  bottle do
+    root_url "https://github.com/Xm798/homebrew-tap/releases/download/bean-sieve-0.9.0"
+    sha256 cellar: :any, arm64_tahoe:   "e7aeeb23baa87c643b52dedcc6dc03c99aa0bc7b7d0ea0bb3234967d20a43c81"
+    sha256 cellar: :any, arm64_sequoia: "6bbfa596772805914afda269d3dbf6d508b264fa6c8330faf25069ceb61c8168"
+    sha256 cellar: :any, x86_64_linux:  "7d6b047c9e45dfef25e127884c7659306b737d3a89cf96691e4a2237eafa19e1"
+  end
+
   depends_on "bison" => :build
   depends_on "maturin" => :build
   depends_on "meson" => :build
