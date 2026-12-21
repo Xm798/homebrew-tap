@@ -114,14 +114,14 @@ jobs:
 
       - name: Set up Homebrew
         if: steps.resolve_pr.outputs.should_run == 'true'
-        uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+        uses: Homebrew/actions/setup-homebrew@0b16b605ebbe8881267b416ec353d8c56db035f2 # 2026.12.16.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Set up git
         id: git_setup
         if: steps.resolve_pr.outputs.should_run == 'true'
-        uses: Homebrew/actions/git-user-config@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+        uses: Homebrew/actions/git-user-config@0b16b605ebbe8881267b416ec353d8c56db035f2 # 2026.12.16.1
 
       - name: Pull bottles
         id: pull_bottles
@@ -155,7 +155,7 @@ jobs:
 
       - name: Push commits
         if: steps.resolve_pr.outputs.should_run == 'true'
-        uses: Homebrew/actions/git-try-push@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
+        uses: Homebrew/actions/git-try-push@0b16b605ebbe8881267b416ec353d8c56db035f2 # 2026.12.16.1
         with:
           branch: main
 
