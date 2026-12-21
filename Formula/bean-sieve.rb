@@ -3,8 +3,8 @@ class BeanSieve < Formula
 
   desc "Rule-based statement importer and reconciler for Beancount"
   homepage "https://xm798.github.io/bean-sieve/"
-  url "https://files.pythonhosted.org/packages/73/03/3c1416bf220795e28fc58dab89734766d272973afcd4602dc00cfa7127a6/beancount_sieve-0.9.0.tar.gz"
-  sha256 "92ec55f6635c6a782244c160925bf6c495606628f66675d3e28cb5b511914213"
+  url "https://files.pythonhosted.org/packages/c5/70/b517472c853bab9888f5b5d4133392479f61830d08becff276b0385c9b80/beancount_sieve-0.10.0.tar.gz"
+  sha256 "60410e1cbd9a05db6d614e91d8ebc775ce9423d67ce3920165e7e1c7ed99dd6c"
   license "MIT"
   head "https://github.com/Xm798/bean-sieve.git", branch: "master"
 
@@ -87,8 +87,8 @@ class BeanSieve < Formula
   end
 
   resource "markdown-it-py" do
-    url "https://files.pythonhosted.org/packages/16/fc/cee2c45553c9a9bf77d8b0c391560c556d7ed756b1f0bb35eb5d48db09ea/markdown_it_py-4.3.0.tar.gz"
-    sha256 "91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa"
+    url "https://files.pythonhosted.org/packages/d6/42/7307c420a8571c10f5a10ecc9f5cccbb433093f4ba69e03f32efb09e05e6/markdown_it_py-4.4.0.tar.gz"
+    sha256 "fd3818d620986c906b06e15cd8d2013a55fe58c948ce1fe6f2ebf926145a0503"
   end
 
   resource "mdurl" do
@@ -117,8 +117,8 @@ class BeanSieve < Formula
   end
 
   resource "regex" do
-    url "https://files.pythonhosted.org/packages/a2/60/19b5ec2ec57aeebbbe885ef4ee4722e135397b682380ecaf5e17fcbad068/regex-2026.11.30.tar.gz"
-    sha256 "6f40525f29f780b384f85511d83c4be4ae3832ed1a5eb786cc13cf3d62a7fef4"
+    url "https://files.pythonhosted.org/packages/d9/ba/c90ca0c8ab62bd547a9d200c2402c19147c2247f5deb4e21701474398be0/regex-2026.12.19.tar.gz"
+    sha256 "a37cc60c211acc3964e62acea22188636f90c6d4a017e0b1adf171219f7ae724"
   end
 
   resource "rich" do
@@ -137,8 +137,8 @@ class BeanSieve < Formula
   end
 
   resource "soupsieve" do
-    url "https://files.pythonhosted.org/packages/0c/68/ea74670eae744f7da505778c4e555dbd7b59bf4458342f56fded9fac09f0/soupsieve-4.1.4.tar.gz"
-    sha256 "9f12cb9fabef3bbde8eea07539412512960fe2320d67834b3c5be71d9aea522f"
+    url "https://files.pythonhosted.org/packages/57/81/cca525e61310a48ce0e1e52e91e6decd9dbdf3c2c349ff650a97fb401378/soupsieve-4.1.6.tar.gz"
+    sha256 "7bf8e1f92ffd3fffa5ed6e6bea5522ffebb7ea54e1d50e53552f3f5973bd6290"
   end
 
   resource "xlrd" do
