@@ -29,6 +29,9 @@ jobs:
         id: set-up-homebrew
         uses: Homebrew/actions/setup-homebrew@61b401267256bb9c047d6d1481b176d5772a0ba7 # 2026.11.23.1
         with:
+          # `brew bump` runs with HOMEBREW_NO_INSTALL_FROM_API=1, so core dependencies such as
+          # python@3.x (needed to update PyPI resources) only resolve from a tapped homebrew/core.
+          core: true
           token: ${{ secrets.AUTOBUMP_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Set up git
